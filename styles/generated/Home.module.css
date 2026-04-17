@@ -1,0 +1,179 @@
+
+.container {
+   max-width: 1200px;
+   margin: 0 auto;
+   padding: 20px;
+}
+
+.hero {
+   background-image: url('/hero-image.jpg');
+   background-size: cover;
+   background-position: center;
+   height: 100vh;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   color: #fff;
+}
+
+.headline {
+   font-size: 48px;
+   font-weight: bold;
+   margin-bottom: 10px;
+}
+
+.subheadline {
+   font-size: 24px;
+   margin-bottom: 20px;
+}
+
+.primaryCTA {
+   background-color: #333;
+   color: #fff;
+   border: none;
+   padding: 10px 20px;
+   font-size: 18px;
+   cursor: pointer;
+}
+
+.primaryCTA:hover {
+   background-color: #444;
+}
+
+.about {
+   padding: 20px;
+}
+
+.sectionTitle {
+   font-size: 24px;
+   font-weight: bold;
+   margin-bottom: 10px;
+}
+
+.story {
+   font-size: 18px;
+   margin-bottom: 20px;
+}
+
+.special {
+   font-size: 18px;
+   margin-bottom: 20px;
+}
+
+.menu {
+   padding: 20px;
+}
+
+.menuList {
+   list-style: none;
+   padding: 0;
+   margin: 0;
+}
+
+.menuItem {
+   margin-bottom: 20px;
+}
+
+.itemName {
+   font-size: 18px;
+   font-weight: bold;
+   margin-bottom: 10px;
+}
+
+.itemDescription {
+   font-size: 16px;
+   margin-bottom: 10px;
+}
+
+.itemPrice {
+   font-size: 16px;
+   color: #666;
+}
+
+.store {
+   padding: 20px;
+}
+
+.storeHighlights {
+   list-style: none;
+   padding: 0;
+   margin: 0;
+}
+
+.highlight {
+   margin-bottom: 10px;
+}
+
+.reviews {
+   padding: 20px;
+}
+
+.reviewList {
+   list-style: none;
+   padding: 0;
+   margin: 0;
+}
+
+.review {
+   margin-bottom: 20px;
+}
+
+.visit {
+   padding: 20px;
+}
+
+.address {
+   font-size: 16px;
+   margin-bottom: 10px;
+}
+
+.hours {
+   font-size: 16px;
+   margin-bottom: 10px;
+}
+
+.phone {
+   font-size: 16px;
+   margin-bottom: 10px;
+}
+
+.socialLinks {
+   list-style: none;
+   padding: 0;
+   margin: 0;
+}
+
+.socialLink {
+   margin-bottom: 10px;
+}
+
+.footer {
+   background-color: #333;
+   color: #fff;
+   padding: 10px;
+   text-align: center;
+}
+
+.copyright {
+   font-size: 14px;
+   margin-bottom: 10px;
+}
+
+.quickLinks {
+   list-style: none;
+   padding: 0;
+   margin: 0;
+}
+
+.quickLink {
+   margin-bottom: 10px;
+}
+
+.quickLink a {
+   color: #fff;
+   text-decoration: none;
+}
+
+.quickLink a:hover {
+   color: #ccc;
+}

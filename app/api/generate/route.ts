@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prepareGeneratedWorkspace, readGeneratedFiles, writeGeneratedFiles } from "@/lib/generated-workspace";
+import { runProjectTypecheck, validateGeneratedImports } from "@/lib/generated-validation";
 import { generateProjectFiles } from "@/lib/groq";
 
 export async function POST(request: NextRequest) {
@@ -17,17 +18,49 @@ export async function POST(request: NextRequest) {
       throw new Error("Groq did not return any files to generate");
     }
 
-    await prepareGeneratedWorkspace();
-    const filePaths = await writeGeneratedFiles(project.files);
-    const files = await readGeneratedFiles(filePaths);
+    const importValidation = validateGeneratedImports(project.files);
 
-    return NextResponse.json({
-      summary: project.summary,
-      files,
-      generatedRoot: "app/generated, components/generated, lib/generated, styles/generated",
-      previewPath: "/generated",
-      model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile"
-    });
+    if (!importValidation.ok) {
+      return NextResponse.json(
+        {
+          error: "Generated code referenced packages that are not installed.",
+          details: importValidation.errors
+        },
+        { status: 422 }
+      );
+    }
+
+    await prepareGeneratedWorkspace();
+
+    try {
+      const filePaths = await writeGeneratedFiles(project.files);
+      const typecheckResult = await runProjectTypecheck();
+
+      if (!typecheckResult.ok) {
+        await prepareGeneratedWorkspace();
+
+        return NextResponse.json(
+          {
+            error: "Generated code failed TypeScript validation and was not kept.",
+            details: typecheckResult.errors
+          },
+          { status: 422 }
+        );
+      }
+
+      const files = await readGeneratedFiles(filePaths);
+
+      return NextResponse.json({
+        summary: project.summary,
+        files,
+        generatedRoot: "app/generated, components/generated, lib/generated, styles/generated",
+        previewPath: "/generated",
+        model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile"
+      });
+    } catch (error) {
+      await prepareGeneratedWorkspace();
+      throw error;
+    }
   } catch (error) {
     return NextResponse.json(
       {

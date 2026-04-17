@@ -74,8 +74,10 @@ Rules:
 - When useful, split into app, components, lib, and styles files.
 - Prefer CSS Modules or plain CSS that will work in this repo. Do not assume Tailwind or external UI libraries unless the prompt explicitly asks for them.
 - Imports should use the "@/..." alias when referencing local project files.
+- Only use packages that already exist in package.json for this repo.
 - Ensure all imports are present and all quotes inside string literals are escaped correctly.
 - Self-check for obvious TypeScript/JSX syntax issues before returning.
+- The generated files must pass a TypeScript typecheck in a strict Next.js project.
 - Return complete file contents, not patches or markdown fences.
 - Do not include explanations outside the JSON.
         `.trim()

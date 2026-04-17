@@ -2,6 +2,16 @@ import OpenAI from "openai";
 import { requireEnv } from "@/lib/env";
 import type { ReviewResult } from "@/lib/types";
 
+export type GeneratedProjectFile = {
+  path: string;
+  content: string;
+};
+
+export type GeneratedProject = {
+  summary: string;
+  files: GeneratedProjectFile[];
+};
+
 function getGroqClient() {
   return new OpenAI({
     apiKey: requireEnv("GROQ_API_KEY"),
@@ -32,6 +42,58 @@ export async function generateCode(prompt: string) {
   });
 
   return response.choices[0]?.message?.content ?? "";
+}
+
+export async function generateProjectFiles(prompt: string): Promise<GeneratedProject> {
+  const client = getGroqClient();
+  const response = await client.chat.completions.create({
+    model: getModel(),
+    temperature: 0.2,
+    response_format: { type: "json_object" },
+    messages: [
+      {
+        role: "system",
+        content: `
+You are a senior full-stack engineer working inside a Next.js project.
+Return valid JSON only with this shape:
+{
+  "summary": "short explanation of what was created",
+  "files": [
+    {
+      "path": "generated/app/...",
+      "content": "full file content"
+    }
+  ]
+}
+
+Rules:
+- Create a small but realistic multi-file implementation.
+- All file paths must stay inside "app/generated", "components/generated", "lib/generated", or "styles/generated".
+- Always create "app/generated/page.tsx" as the main preview entry point.
+- Prefer Next.js App Router, React, and TypeScript.
+- When useful, split into app, components, lib, and styles files.
+- Prefer CSS Modules or plain CSS that will work in this repo. Do not assume Tailwind or external UI libraries unless the prompt explicitly asks for them.
+- Imports should use the "@/..." alias when referencing local project files.
+- Ensure all imports are present and all quotes inside string literals are escaped correctly.
+- Self-check for obvious TypeScript/JSX syntax issues before returning.
+- Return complete file contents, not patches or markdown fences.
+- Do not include explanations outside the JSON.
+        `.trim()
+      },
+      {
+        role: "user",
+        content: prompt
+      }
+    ]
+  });
+
+  const content = response.choices[0]?.message?.content;
+
+  if (!content) {
+    throw new Error("Groq returned an empty project response");
+  }
+
+  return JSON.parse(content) as GeneratedProject;
 }
 
 export async function reviewDiff(diff: string): Promise<ReviewResult> {

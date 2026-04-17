@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateCode } from "@/lib/groq";
+import { prepareGeneratedWorkspace, readGeneratedFiles, writeGeneratedFiles } from "@/lib/generated-workspace";
+import { generateProjectFiles } from "@/lib/groq";
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,10 +11,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "prompt is required" }, { status: 400 });
     }
 
-    const code = await generateCode(prompt);
+    const project = await generateProjectFiles(prompt);
+
+    if (!Array.isArray(project.files) || project.files.length === 0) {
+      throw new Error("Groq did not return any files to generate");
+    }
+
+    await prepareGeneratedWorkspace();
+    const filePaths = await writeGeneratedFiles(project.files);
+    const files = await readGeneratedFiles(filePaths);
 
     return NextResponse.json({
-      code,
+      summary: project.summary,
+      files,
+      generatedRoot: "app/generated, components/generated, lib/generated, styles/generated",
+      previewPath: "/generated",
       model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile"
     });
   } catch (error) {

@@ -4,18 +4,87 @@ import type { CSSProperties, FormEvent } from "react";
 import { useState } from "react";
 
 type GenerateResponse = {
-  code: string;
+  summary: string;
+  generatedRoot: string;
+  previewPath: string;
+  files: Array<{
+    path: string;
+    content: string;
+  }>;
   model: string;
 };
 
-const initialPrompt = `Feature: React component for filtering GitHub PR review issues by severity
-Stack: Next.js App Router, TypeScript
-Requirements:
-- review summary card
-- severity filter tabs
-- issue list rendering
-- typed props
-Output: one TSX file`;
+const initialPrompt = `Project: Bakery brand landing page
+
+Goal:
+- Build a polished bakery introduction page inside this Next.js project.
+- The result should feel warm, premium, handcrafted, and visually rich rather than text-heavy.
+- Make it look like a real small-brand marketing page, not a plain demo.
+
+Required output:
+- Create a real multi-file implementation in this project.
+- Use \`app/generated/page.tsx\` as the main preview entry.
+- Split code across reusable files in:
+  - \`app/generated\`
+  - \`components/generated\`
+  - \`lib/generated\` if needed
+
+Design direction:
+- Brand name: Morning Crumb
+- Tone: warm, elegant, cozy, inviting
+- Language: Korean
+- Visual mood: cream, toasted brown, butter yellow, deep forest green
+- Avoid flat text-only sections
+- Use cards, section contrast, strong hierarchy, and responsive layout
+- Add subtle hover states and tasteful visual accents
+
+Page sections:
+1. Hero section
+   - Strong headline
+   - Supporting copy
+   - Primary CTA
+   - Secondary CTA
+   - Highlight cards or visual feature blocks
+
+2. Brand story
+   - Explain the bakery identity
+   - Describe what makes it special
+
+3. Signature menu
+   - At least 6 menu items
+   - Include category, short description, and price
+   - Add interactive category filters
+
+4. Store atmosphere
+   - Show 3 strengths or experience points
+   - Present them as styled cards, not plain paragraphs
+
+5. Customer reviews
+   - 3 review cards with distinct presentation
+
+6. Visit information
+   - Address
+   - Hours
+   - Contact
+   - Helpful store notes
+
+Implementation rules:
+- Use TypeScript and Next.js App Router.
+- Prefer CSS Modules or plain CSS that works in this repo.
+- Do not use Tailwind, shadcn, or external UI libraries.
+- Make sure imports are complete and valid.
+- Make the generated code pass TypeScript type checking.
+- Use accessible HTML structure.
+- Keep components clean and production-minded.
+
+Important quality bar:
+- Do not generate a plain page with stacked text blocks only.
+- The UI should feel designed.
+- Make the hero and menu sections especially attractive.
+
+Return format:
+- Return files only.
+- Return complete file contents with no markdown fences.`;
 
 export function GeneratorForm() {
   const [prompt, setPrompt] = useState(initialPrompt);
@@ -86,7 +155,23 @@ export function GeneratorForm() {
             <strong>Generated output</strong>
             <span>{result.model}</span>
           </div>
-          <pre style={styles.pre}>{result.code}</pre>
+          <div style={styles.outputBody}>
+            <p style={styles.summary}>{result.summary}</p>
+            <p style={styles.meta}>
+              Files written to <code>{result.generatedRoot}</code>
+            </p>
+            <p style={styles.meta}>
+              Preview at <code>{result.previewPath}</code>
+            </p>
+            <ul style={styles.fileList}>
+              {result.files.map((file) => (
+                <li key={file.path}>
+                  <strong>{file.path}</strong>
+                  <pre style={styles.pre}>{file.content}</pre>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       ) : null}
     </section>
@@ -172,10 +257,31 @@ const styles: Record<string, CSSProperties> = {
     padding: "1rem 1.25rem",
     borderBottom: "1px solid rgba(255,255,255,0.12)"
   },
+  outputBody: {
+    display: "grid",
+    gap: "1rem",
+    padding: "1.25rem"
+  },
+  summary: {
+    margin: 0,
+    lineHeight: 1.6
+  },
+  meta: {
+    margin: 0,
+    color: "rgba(248,250,252,0.8)"
+  },
+  fileList: {
+    margin: 0,
+    paddingLeft: "1.2rem",
+    display: "grid",
+    gap: "1rem"
+  },
   pre: {
     margin: 0,
-    padding: "1.25rem",
+    padding: "1rem",
     overflowX: "auto",
+    borderRadius: "16px",
+    background: "rgba(255,255,255,0.04)",
     fontFamily: "Consolas, Monaco, monospace",
     fontSize: "0.92rem",
     lineHeight: 1.6

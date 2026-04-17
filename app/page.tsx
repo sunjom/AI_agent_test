@@ -18,6 +18,9 @@ export default function HomePage() {
           <p style={styles.lead}>
             Real-time generation happens in the web form, while asynchronous review runs through a GitHub webhook and BullMQ worker.
           </p>
+          <p style={styles.note}>
+            Generated pages are written into <code>app/generated</code> and can be previewed at <code>/generated</code>.
+          </p>
           <ul style={styles.list}>
             {features.map((feature) => (
               <li key={feature}>{feature}</li>
@@ -70,6 +73,16 @@ const styles: Record<string, CSSProperties> = {
     color: "var(--muted)",
     lineHeight: 1.7,
     fontSize: "1.05rem"
+  },
+  note: {
+    margin: 0,
+    color: "var(--text)",
+    lineHeight: 1.6,
+    padding: "0.9rem 1rem",
+    borderRadius: "16px",
+    background: "rgba(255, 255, 255, 0.65)",
+    border: "1px solid var(--border)",
+    width: "fit-content"
   },
   list: {
     margin: "0.5rem 0 0",
